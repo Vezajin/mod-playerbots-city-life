@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-22 - Factions from ChrRaces
+
+- City Life and PvP Life read a bot's faction from ChrRaces instead of a fixed list of the ten
+  original races, so added playable races (for example worgen and goblins) are picked for their own
+  faction's hubs and zones.
+
 ## 2026-11-09 - Safe to run beside real players
 
 - Apply `world_city_life.sql` and `characters_city_life_custom.sql` automatically through the DB
