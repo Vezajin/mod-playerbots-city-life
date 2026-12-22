@@ -382,8 +382,9 @@ and does not count toward this cap.
 
 `CityLife.Population.MaxSharePercent` (1-100, default `100` = no limit) keeps some bots out of the
 cities: a city hub takes no new resident once city residents would exceed that percentage of the online
-random bots of the hub's faction and level range. Quest and Custom hubs are not limited. It only stops
-new residents and never releases any, so the share can stay above the limit after bots log out.
+random bots of the hub's faction and level range, not counting accounts matched by
+`CityLife.Bots.ExcludeAccountPrefix`. Quest and Custom hubs are not limited. It only stops new
+residents and never releases any, so the share can stay above the limit after bots log out.
 
 ### Leave free bots for dungeons and battlegrounds
 

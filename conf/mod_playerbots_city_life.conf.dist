@@ -111,7 +111,8 @@ CityLife.Bots.ReturnWhenReleased = 1
 CityLife.Population.MaxTotal = 300
 
 # Highest percentage (1-100) of the online random bots in a city hub's faction and level range
-# that may be city residents. 100 = no limit. Only stops new residents; it never releases any.
+# that may be city residents, not counting accounts matched by CityLife.Bots.ExcludeAccountPrefix.
+# 100 = no limit. Only stops new residents; it never releases any.
 CityLife.Population.MaxSharePercent = 100
 
 # Gradual arrivals/departures prevent visible mass teleports and reduce update spikes.
