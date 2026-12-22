@@ -10,6 +10,8 @@
 - City Life and PvP Life read a bot's faction from ChrRaces instead of a fixed list of the ten
   original races, so added playable races (for example worgen and goblins) are picked for their own
   faction's hubs and zones.
+- Build against the current mod-playerbots and core APIs.
+- `.citylife races` takes race names from ChrRaces, so added races no longer print as "Other".
 
 ## 2026-11-09 - Safe to run beside real players
 

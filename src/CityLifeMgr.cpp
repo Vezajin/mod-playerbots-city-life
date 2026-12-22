@@ -39,6 +39,7 @@
 #include "Random.h"
 #include "RandomPlayerbotMgr.h"
 #include "SharedDefines.h"
+#include "World.h"
 #include "WorldSession.h"
 
 #include <algorithm>
@@ -186,31 +187,13 @@ namespace
 
     char const* RaceName(uint8 race)
     {
-        switch (race)
-        {
-            case RACE_HUMAN:
-                return "Human";
-            case RACE_ORC:
-                return "Orc";
-            case RACE_DWARF:
-                return "Dwarf";
-            case RACE_NIGHTELF:
-                return "Night Elf";
-            case RACE_UNDEAD_PLAYER:
-                return "Undead";
-            case RACE_TAUREN:
-                return "Tauren";
-            case RACE_GNOME:
-                return "Gnome";
-            case RACE_TROLL:
-                return "Troll";
-            case RACE_BLOODELF:
-                return "Blood Elf";
-            case RACE_DRAENEI:
-                return "Draenei";
-            default:
-                return "Other";
-        }
+        ChrRacesEntry const* entry = sChrRacesStore.LookupEntry(race);
+        if (!entry)
+            return "Other";
+        for (LocaleConstant locale : { LOCALE_enUS, sWorld->GetDefaultDbcLocale() })
+            if (char const* name = entry->name[locale]; name && *name)
+                return name;
+        return "Other";
     }
 
     bool ParseTeam(std::string token, CityLife::TeamSide& out)
