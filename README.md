@@ -197,9 +197,9 @@ keeps its own selection.
   retries on a later tick. A release that is optional (expired residence, level outside the hub's
   range, population shrink, City Life disabled) leaves a usable bot in place and retries on a later
   pass. A bot that has to leave at once (grouped, controlled by a real player, on another map,
-  flying, on a transport, or its hub gone) is released where it stands with no teleport. A self-bot (a player's own character running
-  playerbot AI, so it is its own master) counts as a real player for the 150-yard check. The radius
-  is a constant in `CityLifeMgr.cpp`, not a setting.
+  flying, on a transport, or its hub gone) is released where it stands with no teleport. A self-bot
+  (a player's own character running playerbot AI, so it is its own master) counts as a real player
+  for the 150-yard check. The radius is a constant in `CityLifeMgr.cpp`, not a setting.
 - The guard covers City Life's own teleports only. A random bot sent home is scheduled for
   mod-playerbots' default teleport delay (60 seconds plus one to three times
   `Playerbots.RandomBotUpdateInterval`). A random bot that is not sent home (released in place, or in
