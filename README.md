@@ -206,7 +206,8 @@ keeps its own selection.
   combat, mid-teleport or without a safe return spot) is scheduled for a normal
   random-teleport interval instead (between `Playerbots.MinRandomBotTeleportInterval` and
   `Playerbots.MaxRandomBotTeleportInterval`). Either way mod-playerbots' random teleport
-  (`RandomTeleportForLevel`) later moves the bot and does not check for nearby real players.
+  (`RandomTeleportForLevel`) later moves the bot. It does not move the bot while a real player is
+  within 150 yards of it, but it does not check for real players where the bot lands.
 
 #### A member is a bot when...
 
