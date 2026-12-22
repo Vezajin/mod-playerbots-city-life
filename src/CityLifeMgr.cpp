@@ -12,6 +12,7 @@
 #include "CityLifeHumanBehavior.h"
 #include "CityLifeQuesting.h"
 #include "LifeBotReservation.h"
+#include "LifeBotTeam.h"
 
 #include "AreaDefines.h"
 #include "BattlefieldMgr.h"
@@ -38,6 +39,7 @@
 #include "Random.h"
 #include "RandomPlayerbotMgr.h"
 #include "SharedDefines.h"
+#include "World.h"
 #include "WorldSession.h"
 
 #include <algorithm>
@@ -185,31 +187,13 @@ namespace
 
     char const* RaceName(uint8 race)
     {
-        switch (race)
-        {
-            case RACE_HUMAN:
-                return "Human";
-            case RACE_ORC:
-                return "Orc";
-            case RACE_DWARF:
-                return "Dwarf";
-            case RACE_NIGHTELF:
-                return "Night Elf";
-            case RACE_UNDEAD_PLAYER:
-                return "Undead";
-            case RACE_TAUREN:
-                return "Tauren";
-            case RACE_GNOME:
-                return "Gnome";
-            case RACE_TROLL:
-                return "Troll";
-            case RACE_BLOODELF:
-                return "Blood Elf";
-            case RACE_DRAENEI:
-                return "Draenei";
-            default:
-                return "Other";
-        }
+        ChrRacesEntry const* entry = sChrRacesStore.LookupEntry(race);
+        if (!entry)
+            return "Other";
+        for (LocaleConstant locale : { LOCALE_enUS, sWorld->GetDefaultDbcLocale() })
+            if (char const* name = entry->name[locale]; name && *name)
+                return name;
+        return "Other";
     }
 
     bool ParseTeam(std::string token, CityLife::TeamSide& out)
@@ -460,6 +444,14 @@ namespace CityLife
                     sConfigMgr->GetOption<uint32>(configPrefix + ".MinLevel", hub.MinLevel, false), 1, 80));
                 hub.MaxLevel = static_cast<uint8>(std::clamp<uint32>(
                     sConfigMgr->GetOption<uint32>(configPrefix + ".MaxLevel", hub.MaxLevel, false), hub.MinLevel, 80));
+                int32 const levelsBelowMax = sConfigMgr->GetOption<int32>(configPrefix + ".LevelsBelowMax", -1, false);
+                if (levelsBelowMax >= 0)
+                {
+                    uint32 const maxLevel = std::clamp<uint32>(sPlayerbotAIConfig.RandomBotMaxLevel, 1, 80);
+                    hub.MaxLevel = static_cast<uint8>(maxLevel);
+                    hub.MinLevel = static_cast<uint8>(
+                        maxLevel - std::min(static_cast<uint32>(levelsBelowMax), maxLevel - 1));
+                }
                 hub.ConfiguredPopulation = sConfigMgr->GetOption<uint32>(
                     configPrefix + ".Population", hub.DefaultPopulation, false);
                 hub.Enabled = sConfigMgr->GetOption<bool>(
@@ -517,19 +509,11 @@ namespace CityLife
 
     TeamSide Manager::TeamForRace(uint8 race) const
     {
-        switch (race)
+        switch (PlayerbotsLife::TeamIdForPlayableRace(race))
         {
-            case RACE_HUMAN:
-            case RACE_DWARF:
-            case RACE_NIGHTELF:
-            case RACE_GNOME:
-            case RACE_DRAENEI:
+            case TEAM_ALLIANCE:
                 return TeamSide::Alliance;
-            case RACE_ORC:
-            case RACE_UNDEAD_PLAYER:
-            case RACE_TAUREN:
-            case RACE_TROLL:
-            case RACE_BLOODELF:
+            case TEAM_HORDE:
                 return TeamSide::Horde;
             default:
                 return TeamSide::Any;
@@ -1251,12 +1235,15 @@ namespace CityLife
             bool const questingExpired = resident->Questing && hub && canRotate &&
                 (questingInactive || now - resident->Questing->LastActivityAt.load() >= hub->QuestIdleSeconds ||
                     player->GetLevel() < hub->MinLevel || player->GetLevel() > hub->MaxLevel);
+            // Playerbots re-levels residents too. Custom roles are checked in MaintainCustomResidents.
+            bool const levelExpired = !resident->Questing && resident->Custom == CustomRole::None && hub &&
+                canRotate && (player->GetLevel() < hub->MinLevel || player->GetLevel() > hub->MaxLevel);
             bool const movementUnavailable = !resident->Questing && player && !player->IsBeingTeleported() &&
                 (player->IsFlying() || player->GetTransport() || player->GetVehicle() || player->GetTransGUID() ||
                     player->HasUnitMovementFlag(MOVEMENTFLAG_CAN_FLY | MOVEMENTFLAG_DISABLE_GRAVITY |
                         MOVEMENTFLAG_ONTRANSPORT) || (hub && player->GetMapId() != hub->MapId));
             if (!hub || !IsResidentUsable(player) || residenceExpired || movementUnavailable ||
-                ((questingChanged || questAreaChanged) && canRotate) || questingExpired)
+                ((questingChanged || questAreaChanged) && canRotate) || questingExpired || levelExpired)
             {
                 if (questingExpired)
                 {
@@ -1268,7 +1255,7 @@ namespace CityLife
                             resident->Bot.Name, hub->Name);
                 }
                 // Only an expiry sends the bot home, and only while it is still usable and in place.
-                bool const returnHome = (residenceExpired || questingExpired) &&
+                bool const returnHome = (residenceExpired || questingExpired || levelExpired) &&
                     CanReturnHome(*resident, player);
                 if (ReleaseResident(*resident, returnHome))
                     resident = _residents.erase(resident);

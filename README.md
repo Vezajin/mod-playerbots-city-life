@@ -14,7 +14,7 @@ This update brings **City Life and PvP Life together**, expands city activity an
 many movement, equipment-recovery and configuration fixes.
 
 - **PvP Life is included:** world PvP, duel zones, real-player duel challenges and faction campaigns.
-- **One organized config:** 653 options, with separate city, quest-zone, PvP, Custom and Fishing sections.
+- **One organized config:** 662 options, with separate city, quest-zone, PvP, Custom and Fishing sections.
 - **Human behavior:** rare inspect requests and weapon sheath changes; optional owned cosmetic
   companions and idle sitting, with movement features held off for navigation safety.
 - **More places to explore:** additional towns, faction quest hubs and world-PvP locations.
@@ -194,12 +194,12 @@ keeps its own selection.
 - City Life does not teleport a bot while a real player is within 150 yards of its current position
   or of its destination, either when it is fetched to a hub or when it is sent back to where it came
   from on release (`CityLife.Bots.ReturnWhenReleased`). A fetch then tries another bot, or the hub
-  retries on a later tick. A release that is optional (expired residence, population shrink, City
-  Life disabled) leaves a usable bot in place and retries on a later pass. A bot that has to leave
-  at once (grouped, controlled by a real player, on another map, flying, on a transport, or its hub
-  gone) is released where it stands with no teleport. A self-bot (a player's own character running
-  playerbot AI, so it is its own master) counts as a real player for the 150-yard check. The radius
-  is a constant in `CityLifeMgr.cpp`, not a setting.
+  retries on a later tick. A release that is optional (expired residence, level outside the hub's
+  range, population shrink, City Life disabled) leaves a usable bot in place and retries on a later
+  pass. A bot that has to leave at once (grouped, controlled by a real player, on another map,
+  flying, on a transport, or its hub gone) is released where it stands with no teleport. A self-bot
+  (a player's own character running playerbot AI, so it is its own master) counts as a real player
+  for the 150-yard check. The radius is a constant in `CityLifeMgr.cpp`, not a setting.
 - The guard covers City Life's own teleports only. A random bot sent home is scheduled for
   mod-playerbots' default teleport delay (60 seconds plus one to three times
   `Playerbots.RandomBotUpdateInterval`). A random bot that is not sent home (released in place, or in
@@ -340,9 +340,26 @@ configured number is multiplied by the current time-of-day percentage. With a po
 and a nighttime multiplier of 25, the nighttime target is 10 residents.
 
 `TimeScaling = 0` keeps the configured population constant all day. `ResidenceSeconds` rotates a
-resident after the configured time; `0` keeps the same resident until it becomes unavailable or
-the target population decreases. The bundled Wintergrasp hubs use 40 bots per faction, ignore
-time scaling and rotate residents every three hours.
+resident after the configured time; `0` keeps the same resident until it becomes unavailable, its
+level leaves the hub's range or the target population decreases. The bundled Wintergrasp hubs use
+40 bots per faction, ignore time scaling and rotate residents every three hours.
+
+A hub takes its level range from `min_level` and `max_level` in `city_life_hub`, or from
+`CityLife.Hub.<HubName>.MinLevel` and `.MaxLevel`. A city or quest hub can follow the random-bot
+level cap instead:
+
+```ini
+CityLife.Hub.Stormwind.LevelsBelowMax = 0
+```
+
+`-1` (default) is off. At `0` or more the hub takes bots from `Playerbots.RandomBotMaxLevel` minus
+this value (never below 1) up to `RandomBotMaxLevel`, and ignores the other two ways of setting the
+range. The hub uses the cap mod-playerbots has in force, so a changed `RandomBotMaxLevel` applies
+after a worldserver restart; `.reload config` alone does not make mod-playerbots read it again.
+Custom and Fishing hubs keep their own level settings.
+
+A city resident or quester whose level leaves its hub's range, for example because mod-playerbots
+re-levelled it, is released once it is safe to do so.
 
 The worldserver machine's local time is used:
 

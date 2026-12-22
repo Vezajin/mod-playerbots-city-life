@@ -7,6 +7,7 @@
 #include "PvPLifeMgr.h"
 
 #include "LifeBotReservation.h"
+#include "LifeBotTeam.h"
 
 #include "Chat.h"
 #include "Config.h"
@@ -399,19 +400,11 @@ namespace PvPLife
 
     TeamSide Manager::TeamForRace(uint8 race) const
     {
-        switch (race)
+        switch (PlayerbotsLife::TeamIdForPlayableRace(race))
         {
-            case RACE_HUMAN:
-            case RACE_DWARF:
-            case RACE_NIGHTELF:
-            case RACE_GNOME:
-            case RACE_DRAENEI:
+            case TEAM_ALLIANCE:
                 return TeamSide::Alliance;
-            case RACE_ORC:
-            case RACE_UNDEAD_PLAYER:
-            case RACE_TAUREN:
-            case RACE_TROLL:
-            case RACE_BLOODELF:
+            case TEAM_HORDE:
                 return TeamSide::Horde;
             default:
                 return TeamSide::Any;

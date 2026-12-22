@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-22 - Level cap following and ChrRaces factions
+
+- Add `CityLife.Hub.<Name>.LevelsBelowMax` (default `-1`, off) for city and quest hubs. At `0` or
+  more the hub's level range ends at `Playerbots.RandomBotMaxLevel` and overrides `MinLevel`,
+  `MaxLevel` and the database levels.
+- Release a city resident whose level leaves its hub's range, as already done for questers and
+  Custom roles.
+- City Life and PvP Life read a bot's faction from ChrRaces instead of a fixed list of the ten
+  original races, so added playable races (for example worgen and goblins) are picked for their own
+  faction's hubs and zones.
+- Build against the current mod-playerbots and core APIs.
+- `.citylife races` takes race names from ChrRaces, so added races no longer print as "Other".
+
 ## 2026-11-09 - Safe to run beside real players
 
 - Apply `world_city_life.sql` and `characters_city_life_custom.sql` automatically through the DB
