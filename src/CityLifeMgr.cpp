@@ -461,6 +461,14 @@ namespace CityLife
                     sConfigMgr->GetOption<uint32>(configPrefix + ".MinLevel", hub.MinLevel, false), 1, 80));
                 hub.MaxLevel = static_cast<uint8>(std::clamp<uint32>(
                     sConfigMgr->GetOption<uint32>(configPrefix + ".MaxLevel", hub.MaxLevel, false), hub.MinLevel, 80));
+                int32 const levelsBelowMax = sConfigMgr->GetOption<int32>(configPrefix + ".LevelsBelowMax", -1, false);
+                if (levelsBelowMax >= 0)
+                {
+                    uint32 const maxLevel = std::clamp<uint32>(sPlayerbotAIConfig.RandomBotMaxLevel, 1, 80);
+                    hub.MaxLevel = static_cast<uint8>(maxLevel);
+                    hub.MinLevel = static_cast<uint8>(
+                        maxLevel - std::min(static_cast<uint32>(levelsBelowMax), maxLevel - 1));
+                }
                 hub.ConfiguredPopulation = sConfigMgr->GetOption<uint32>(
                     configPrefix + ".Population", hub.DefaultPopulation, false);
                 hub.Enabled = sConfigMgr->GetOption<bool>(
@@ -1244,12 +1252,15 @@ namespace CityLife
             bool const questingExpired = resident->Questing && hub && canRotate &&
                 (questingInactive || now - resident->Questing->LastActivityAt.load() >= hub->QuestIdleSeconds ||
                     player->GetLevel() < hub->MinLevel || player->GetLevel() > hub->MaxLevel);
+            // Playerbots re-levels residents too. Custom roles are checked in MaintainCustomResidents.
+            bool const levelExpired = !resident->Questing && resident->Custom == CustomRole::None && hub &&
+                canRotate && (player->GetLevel() < hub->MinLevel || player->GetLevel() > hub->MaxLevel);
             bool const movementUnavailable = !resident->Questing && player && !player->IsBeingTeleported() &&
                 (player->IsFlying() || player->GetTransport() || player->GetVehicle() || player->GetTransGUID() ||
                     player->HasUnitMovementFlag(MOVEMENTFLAG_CAN_FLY | MOVEMENTFLAG_DISABLE_GRAVITY |
                         MOVEMENTFLAG_ONTRANSPORT) || (hub && player->GetMapId() != hub->MapId));
             if (!hub || !IsResidentUsable(player) || residenceExpired || movementUnavailable ||
-                ((questingChanged || questAreaChanged) && canRotate) || questingExpired)
+                ((questingChanged || questAreaChanged) && canRotate) || questingExpired || levelExpired)
             {
                 if (questingExpired)
                 {
@@ -1261,7 +1272,7 @@ namespace CityLife
                             resident->Bot.Name, hub->Name);
                 }
                 // Only an expiry sends the bot home, and only while it is still usable and in place.
-                bool const returnHome = (residenceExpired || questingExpired) &&
+                bool const returnHome = (residenceExpired || questingExpired || levelExpired) &&
                     CanReturnHome(*resident, player);
                 if (ReleaseResident(*resident, returnHome))
                     resident = _residents.erase(resident);

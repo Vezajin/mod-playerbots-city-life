@@ -251,6 +251,9 @@ CityLife.HumanBehavior.Companion.DurationMaxSeconds = 180
 # Each block controls city residents only; questers have independent blocks in section 04.
 # Existing populations are unchanged. New towns are disabled until you enable them.
 # Every hub also accepts TimeScaling and ResidenceSeconds, as demonstrated by Wintergrasp.
+# City and quest hubs also accept LevelsBelowMax. -1 (default) is off. 0 or more makes the hub take
+# levels from Playerbots.RandomBotMaxLevel minus this value up to RandomBotMaxLevel, instead of
+# MinLevel, MaxLevel and the database levels. A new RandomBotMaxLevel applies after a restart.
 # Duskwood residents use the Darkshire hub. The Horde counterpart to Valiance Keep is Warsong Hold.
 
 # --- Faction capitals ---
@@ -258,34 +261,42 @@ CityLife.HumanBehavior.Companion.DurationMaxSeconds = 180
 # Stormwind
 CityLife.Hub.Stormwind.Enable = 1
 CityLife.Hub.Stormwind.Population = 25
+CityLife.Hub.Stormwind.LevelsBelowMax = -1
 
 # Orgrimmar
 CityLife.Hub.Orgrimmar.Enable = 1
 CityLife.Hub.Orgrimmar.Population = 25
+CityLife.Hub.Orgrimmar.LevelsBelowMax = -1
 
 # Ironforge
 CityLife.Hub.Ironforge.Enable = 1
 CityLife.Hub.Ironforge.Population = 18
+CityLife.Hub.Ironforge.LevelsBelowMax = -1
 
 # Undercity
 CityLife.Hub.Undercity.Enable = 1
 CityLife.Hub.Undercity.Population = 18
+CityLife.Hub.Undercity.LevelsBelowMax = -1
 
 # Darnassus
 CityLife.Hub.Darnassus.Enable = 1
 CityLife.Hub.Darnassus.Population = 10
+CityLife.Hub.Darnassus.LevelsBelowMax = -1
 
 # ThunderBluff
 CityLife.Hub.ThunderBluff.Enable = 1
 CityLife.Hub.ThunderBluff.Population = 10
+CityLife.Hub.ThunderBluff.LevelsBelowMax = -1
 
 # Exodar
 CityLife.Hub.Exodar.Enable = 1
 CityLife.Hub.Exodar.Population = 5
+CityLife.Hub.Exodar.LevelsBelowMax = -1
 
 # Silvermoon
 CityLife.Hub.Silvermoon.Enable = 1
 CityLife.Hub.Silvermoon.Population = 8
+CityLife.Hub.Silvermoon.LevelsBelowMax = -1
 
 # --- Shared expansion capitals ---
 
