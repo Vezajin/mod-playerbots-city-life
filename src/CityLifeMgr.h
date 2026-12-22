@@ -120,6 +120,7 @@ namespace CityLife
         bool _respectPlayerbotActivity = false;
         bool _returnBots = true;
         uint32 _maxTotalPopulation = 300;
+        uint32 _maxSharePercent = 100;
         uint32 _maxChangesPerTick = 3;
 
         bool _timeScaling = true;

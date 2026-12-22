@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-22 - Resident share limit
+
+- Add `CityLife.Population.MaxSharePercent` (default `100`, no limit). Below 100, city hubs stop
+  taking new residents when residents would exceed that percentage of the online random bots of the
+  same faction and level range (excluded accounts not counted), so some keep questing. No resident
+  is released because of it.
+- `.citylife status` shows the limit.
+
 ## 2026-12-22 - Level cap following and ChrRaces factions
 
 - Add `CityLife.Hub.<Name>.LevelsBelowMax` (default `-1`, off) for city and quest hubs. At `0` or

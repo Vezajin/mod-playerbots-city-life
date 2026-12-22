@@ -14,7 +14,7 @@ This update brings **City Life and PvP Life together**, expands city activity an
 many movement, equipment-recovery and configuration fixes.
 
 - **PvP Life is included:** world PvP, duel zones, real-player duel challenges and faction campaigns.
-- **One organized config:** 662 options, with separate city, quest-zone, PvP, Custom and Fishing sections.
+- **One organized config:** 663 options, with separate city, quest-zone, PvP, Custom and Fishing sections.
 - **Human behavior:** rare inspect requests and weapon sheath changes; optional owned cosmetic
   companions and idle sitting, with movement features held off for navigation safety.
 - **More places to explore:** additional towns, faction quest hubs and world-PvP locations.
@@ -379,6 +379,12 @@ all optional towns and quest hubs raises that request to 532. The 16 default Cus
 46 Fishing slots bring the request to 594 before the shared cap. Both components share this cap. Adjust the
 cap or individual populations to fit your available eligible online bots. PvP has separate limits
 and does not count toward this cap.
+
+`CityLife.Population.MaxSharePercent` (1-100, default `100` = no limit) keeps some bots out of the
+cities: a city hub takes no new resident once city residents would exceed that percentage of the online
+random bots of the hub's faction and level range, not counting accounts matched by
+`CityLife.Bots.ExcludeAccountPrefix`. Quest and Custom hubs are not limited. It only stops new
+residents and never releases any, so the share can stay above the limit after bots log out.
 
 ### Leave free bots for dungeons and battlegrounds
 

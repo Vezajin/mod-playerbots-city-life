@@ -289,6 +289,8 @@ namespace CityLife
         _returnBots = sConfigMgr->GetOption<bool>("CityLife.Bots.ReturnWhenReleased", true);
         _maxTotalPopulation = std::clamp<uint32>(
             sConfigMgr->GetOption<uint32>("CityLife.Population.MaxTotal", 300), 1, 2000);
+        _maxSharePercent = std::clamp<uint32>(
+            sConfigMgr->GetOption<uint32>("CityLife.Population.MaxSharePercent", 100), 1, 100);
         _maxChangesPerTick = std::clamp<uint32>(
             sConfigMgr->GetOption<uint32>("CityLife.Population.MaxChangesPerTick", 3), 1, 50);
 
@@ -1308,9 +1310,53 @@ namespace CityLife
             }
         }
 
+        using TeamLevel = std::pair<TeamSide, uint8>;
+        auto teamLevel = [this](Player* player)
+        {
+            return TeamLevel(TeamForRace(player->getRace()), player->GetLevel());
+        };
+        auto countFor = [](std::vector<TeamLevel> const& bots, Hub const& hub)
+        {
+            return static_cast<uint32>(std::count_if(bots.begin(), bots.end(), [&](TeamLevel const& bot)
+            {
+                return (hub.Team == TeamSide::Any || bot.first == hub.Team) &&
+                    bot.second >= hub.MinLevel && bot.second <= hub.MaxLevel;
+            }));
+        };
+
+        bool const shareLimited = _maxSharePercent < 100;
+        std::vector<TeamLevel> pool;
+        if (shareLimited)
+        {
+            std::vector<uint32> onlineGuids;
+            {
+                std::shared_lock<std::shared_mutex> playerLock(*HashMapHolder<Player>::GetLock());
+                HashMapHolder<Player>::MapType const& players = ObjectAccessor::GetPlayers();
+                onlineGuids.reserve(players.size());
+                for (auto const& pair : players)
+                    if (pair.second)
+                        onlineGuids.push_back(pair.second->GetGUID().GetCounter());
+            }
+            for (uint32 guidLow : onlineGuids)
+            {
+                Player* player = FindPlayer(guidLow);
+                if (player && player->GetSession() && sRandomPlayerbotMgr.IsRandomBot(player) &&
+                    !HasExcludedAccountPrefix(player->GetSession()->GetAccountId()))
+                    pool.push_back(teamLevel(player));
+            }
+        }
+
         std::unordered_set<uint32> blockedHubs;
         while (changes < _maxChangesPerTick)
         {
+            // Rebuilt each round so a resident added in this tick counts against the share.
+            std::vector<TeamLevel> cityResidents;
+            if (shareLimited)
+                for (Resident const& resident : _residents)
+                    if (resident.Custom == CustomRole::None && !resident.Questing)
+                        if (Player* player = FindPlayer(resident.Bot.GuidLow))
+                            cityResidents.push_back(teamLevel(player));
+
             Hub const* selectedHub = nullptr;
             uint32 selectedCurrent = 0;
             uint32 selectedTarget = 0;
@@ -1319,6 +1365,9 @@ namespace CityLife
                 uint32 target = targets[hub.Id];
                 uint32 current = CountResidents(hub.Id);
                 if (current >= target || blockedHubs.find(hub.Id) != blockedHubs.end())
+                    continue;
+                if (shareLimited && hub.Custom == CustomRole::None && !hub.Questing &&
+                    (countFor(cityResidents, hub) + 1) * 100 > countFor(pool, hub) * _maxSharePercent)
                     continue;
 
                 bool lowerFillRatio = selectedHub &&
@@ -1890,9 +1939,9 @@ namespace CityLife
         uint32 startupLeft = _startupElapsedMs < startupTarget ?
             (startupTarget - _startupElapsedMs + 999) / 1000 : 0;
         handler->PSendSysMessage(
-            "CityLife: enabled={} database={} startup={}s residents={}/{} time={}pct hubs={}.",
+            "CityLife: enabled={} database={} startup={}s residents={}/{} maxShare={}pct time={}pct hubs={}.",
             _enable ? 1 : 0, _databaseReady ? "ready" : "missing", startupLeft,
-            _residents.size(), _maxTotalPopulation, CurrentTimeMultiplier(), _hubs.size());
+            _residents.size(), _maxTotalPopulation, _maxSharePercent, CurrentTimeMultiplier(), _hubs.size());
         for (Hub const& hub : _hubs)
         {
             handler->PSendSysMessage("{} [{} / {}] level {}-{} base={} target={} current={} spots={} priority={}",
